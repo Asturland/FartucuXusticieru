@@ -1,5 +1,5 @@
 // Sin conexión: sirve lo guardado y actualiza en segundo plano (la versión nueva se ve en la siguiente apertura).
-const CACHE = 'fartucando-v1'
+const CACHE = 'fartucando-v2'
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),

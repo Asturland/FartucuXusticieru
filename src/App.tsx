@@ -6,7 +6,8 @@ import {
   cambiarPlato, costeRacion, DIAS, generarPlan, listaCompra, nutricion, RECETA, totalLista,
   type Ajustes, type LineaCompra, type Plan,
 } from './lib/planner'
-import { useGuardado } from './lib/useGuardado'
+import { guardar, pendiente, type Sesion } from './lib/boveda'
+import { Puerta } from './Puerta'
 
 const eur = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
 const AJUSTES: Ajustes = { personas: 3, presupuesto: 0, momentos: ['comida', 'cena'], excluidos: [] }
@@ -35,13 +36,45 @@ const intentar = (a: Ajustes) => {
 const planValido = (p: Plan | null, a: Ajustes) =>
   !!p && p.dias.length === 7 && p.dias.every((d) => a.momentos.every((m) => d[m] && RECETA[d[m]!]))
 
+const ajustesValidos = (v: Ajustes | undefined): v is Ajustes =>
+  Number.isInteger(v?.personas) && v!.personas >= 1 && v!.personas <= 12 && typeof v!.presupuesto === 'number' && v!.presupuesto >= 0
+  && Array.isArray(v!.momentos) && v!.momentos.length > 0 && v!.momentos.every((m) => m === 'comida' || m === 'cena') && Array.isArray(v!.excluidos)
+
+const BLOQUEO_MS = 5 * 60_000
+
 export default function App() {
-  const [ajustes, setAjustes] = useGuardado<Ajustes>('ajustes', () => AJUSTES,
-    (v) => Number.isInteger(v?.personas) && v.personas >= 1 && v.personas <= 12 && typeof v.presupuesto === 'number' && v.presupuesto >= 0
-      && Array.isArray(v.momentos) && v.momentos.length > 0 && v.momentos.every((m) => m === 'comida' || m === 'cena') && Array.isArray(v.excluidos))
+  const [sesion, setSesion] = useState<Sesion | null>(null)
+
+  // Tras 5 minutos en segundo plano se recarga: la clave desaparece de memoria y vuelve a pedirse la contraseña
+  useEffect(() => {
+    let oculto = 0
+    const f = () => {
+      if (document.hidden) oculto = Date.now()
+      else if (oculto && Date.now() - oculto > BLOQUEO_MS) location.reload()
+    }
+    document.addEventListener('visibilitychange', f)
+    return () => document.removeEventListener('visibilitychange', f)
+  }, [])
+
+  return sesion ? <Abierta sesion={sesion} /> : <Puerta onAbierto={setSesion} />
+}
+
+function Abierta({ sesion }: { sesion: Sesion }) {
+  const [ajustes, setAjustes] = useState<Ajustes>(() => {
+    const a = sesion.datos.ajustes as Ajustes | undefined
+    return ajustesValidos(a) ? a : AJUSTES
+  })
   // Si no hay menú guardado, o ya no encaja con los ajustes, se genera uno nuevo.
-  const [plan, setPlan] = useGuardado<Plan | null>('plan', () => intentar(ajustes), (p) => planValido(p, ajustes))
-  const [tengo, setTengo] = useGuardado<string[]>('tengo', () => [], (v) => Array.isArray(v))
+  const [plan, setPlan] = useState<Plan | null>(() => {
+    const p = sesion.datos.plan as Plan | null
+    return planValido(p, ajustes) ? p : intentar(ajustes)
+  })
+  const [tengo, setTengo] = useState<string[]>(() => (Array.isArray(sesion.datos.tengo) ? (sesion.datos.tengo as string[]) : []))
+
+  useEffect(() => {
+    void guardar({ key: sesion.key, datos: { ajustes, plan, tengo } })
+  }, [sesion, ajustes, plan, tengo])
+
   const [pestana, setPestana] = useState<Pestana>('menu')
   const [abierta, setAbierta] = useState<Receta | null>(null)
   const [error, setError] = useState('')
@@ -68,7 +101,7 @@ export default function App() {
   }
 
   return (
-    <div className="app">
+    <div className="app entra">
       <header className="cabecera">
         <h1>Fartucando</h1>
         <div className="resumen">
@@ -277,7 +310,29 @@ function AjustesVista({ ajustes, onGuardar }: { ajustes: Ajustes; onGuardar: (a:
         </div>
       </fieldset>
       <button className="boton" disabled={!cambiado} onClick={() => onGuardar(a)}>Guardar{cambiado ? ' y recalcular' : ''}</button>
-      <p className="nota">Tus ajustes y tu menú se guardan solo en este móvil.</p>
+      <p className="nota">Tus ajustes y tu menú se guardan cifrados con tu contraseña, solo en este navegador.</p>
+      <Tema />
+      <button type="button" className="boton secundario" onClick={() => void pendiente().then(() => location.reload())}>Bloquear ahora</button>
     </section>
+  )
+}
+
+/** Claro/oscuro. El inicial lo pone public/tema.js antes de pintar; aquí solo se alterna y se recuerda. */
+function Tema() {
+  const [oscuro, setOscuro] = useState(() => document.documentElement.classList.contains('dark'))
+  const cambiar = (o: boolean) => {
+    setOscuro(o)
+    document.documentElement.classList.toggle('dark', o)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', o ? '#3a3529' : '#e2d1a2')
+    localStorage.setItem('fartucando:tema', o ? 'dark' : 'light')
+  }
+  return (
+    <fieldset className="campo">
+      <legend>Tema</legend>
+      <div className="chips">
+        <button type="button" className={oscuro ? 'chip' : 'chip activa'} aria-pressed={!oscuro} onClick={() => cambiar(false)}>☀️ Claro</button>
+        <button type="button" className={oscuro ? 'chip activa' : 'chip'} aria-pressed={oscuro} onClick={() => cambiar(true)}>🌙 Oscuro</button>
+      </div>
+    </fieldset>
   )
 }

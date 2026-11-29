@@ -3,7 +3,10 @@
 PWA de menús semanales sanos (comida y cena) con lista de la compra y precios reales de Alimerka. Inspirada en la idea de Whipp, para Asturias.
 
 ## Stack
-- Vite + React 19 + TypeScript (estricto), sin backend. Datos del usuario solo en `localStorage` (`src/lib/useGuardado.ts`).
+- Vite + React 19 + TypeScript (estricto), sin backend.
+- Contraseña de administrador (como AguilaXusticiera): `src/lib/boveda.ts` cifra ajustes, menú y compra en `localStorage` (`fartucando:boveda`, PBKDF2 600k + AES-GCM, `src/core/cripto.ts`). La contraseña no se guarda; olvidarla = borrar todo. Bloqueo tras 5 min en segundo plano (`App.tsx`).
+- Puerta: `src/Puerta.tsx` + cinemática SVG `src/Fartucones.tsx` (niño y niña a la mesa: llegan, esperan, niegan si falla, se fartucan al acertar y la pantalla se va a mordiscos). Animaciones en `index.css` (`.fc-*`, `.mordiscos`), desactivadas con prefers-reduced-motion.
+- Diseño: tokens del usuario (shadcn) en `index.css`; claro/oscuro con clase `.dark` en `<html>` puesta por `public/tema.js` antes de pintar (`fartucando:tema` o el del sistema). Variables `--*-texto` oscurecidas para contraste AA. Fuentes autoalojadas (@fontsource): Merriweather (texto), Source Serif 4 (títulos), JetBrains Mono (cifras).
 - pnpm (`.npmrc`: versiones exactas, sin scripts de instalación, 24 h de antigüedad mínima).
 - Despliegue: GitHub Pages con `.github/workflows/pages.yml` al hacer push a `main` (`base: './'` en Vite).
 
