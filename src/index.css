@@ -1,0 +1,117 @@
+:root {
+  --fondo: #f7f3ec;
+  --tarjeta: #fffdf9;
+  --texto: #2a2620;
+  --suave: #6f675c;
+  --linea: #e6dfd3;
+  --verde: #2f6b45;
+  --verde-claro: #e3efe6;
+  --mostaza: #e0a526;
+  --rojo: #b3402a;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--mostaza); outline-offset: 2px; }
+
+.app { max-width: 640px; margin: 0 auto; min-height: 100dvh; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+
+.cabecera {
+  position: sticky; top: 0; z-index: 5;
+  background: var(--verde); color: #fff;
+  padding: calc(14px + env(safe-area-inset-top)) 18px 14px;
+}
+.cabecera h1 { margin: 0 0 6px; font-size: 1.35rem; letter-spacing: -0.01em; }
+.resumen { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.92rem; opacity: 0.95; }
+.resumen .bien { color: #c9f0d4; }
+.resumen .mal { color: #ffd2c4; font-weight: 600; }
+
+main { padding: 14px; }
+h2 { font-size: 1.02rem; margin: 0 0 8px; }
+h3 { font-size: 0.95rem; margin: 18px 0 8px; }
+.nota { color: var(--suave); font-size: 0.86rem; margin: 0; line-height: 1.4; }
+.aviso { padding: 10px 12px; border-radius: 10px; background: #fbe6e0; margin: 0 0 12px; }
+.mal { color: var(--rojo); }
+
+.fila-acciones { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.boton {
+  border: 0; border-radius: 999px; padding: 10px 18px; min-height: 44px;
+  background: var(--verde); color: #fff; font-weight: 600; white-space: nowrap;
+}
+.boton:disabled { opacity: 0.45; cursor: default; }
+.boton.secundario { background: var(--verde-claro); color: var(--verde); }
+.icono {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--verde);
+  font-size: 1.25rem; text-decoration: none;
+}
+.icono:hover { background: var(--verde-claro); }
+
+.dia, .seccion { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 16px; padding: 12px 12px 6px; margin-bottom: 12px; }
+.plato { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--linea); padding: 6px 0; }
+.dia h2 + .plato { border-top: 0; }
+.plato-info { flex: 1; text-align: left; background: none; border: 0; padding: 4px 0; display: grid; gap: 2px; }
+.plato-info strong { font-size: 1rem; }
+.plato-info small { color: var(--suave); font-size: 0.8rem; }
+
+.seccion ul, .lista-recetas, .ingredientes { list-style: none; margin: 0; padding: 0; }
+.seccion li { display: flex; align-items: center; gap: 4px; border-top: 1px solid var(--linea); padding: 6px 0; }
+.seccion h2 + ul li:first-child { border-top: 0; }
+.seccion label { flex: 1; display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.seccion input[type='checkbox'] { width: 22px; height: 22px; accent-color: var(--verde); flex: none; }
+.compra-txt { display: grid; gap: 2px; }
+.compra-txt small { color: var(--suave); font-size: 0.8rem; }
+.precio { font-variant-numeric: tabular-nums; font-weight: 600; }
+.tachado .compra-txt, .tachado .precio { text-decoration: line-through; opacity: 0.5; }
+.total { font-size: 1.1rem; text-align: right; margin: 6px 4px 10px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chip { border: 1px solid var(--linea); background: var(--tarjeta); border-radius: 999px; padding: 8px 14px; min-height: 40px; font-size: 0.88rem; }
+.chip.activa { background: var(--verde); color: #fff; border-color: var(--verde); }
+.chip.tachada { background: #fbe6e0; border-color: #f0c2b5; color: var(--rojo); text-decoration: line-through; }
+.lista-recetas li { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: 14px; padding: 8px 12px; margin-bottom: 8px; }
+
+.ajustes { display: grid; gap: 16px; }
+.campo { display: grid; gap: 6px; border: 0; padding: 0; margin: 0; }
+.campo > span, .campo legend { font-weight: 600; font-size: 0.92rem; padding: 0; margin-bottom: 6px; }
+.campo input[type='number'] { font: inherit; padding: 10px 12px; border: 1px solid var(--linea); border-radius: 10px; background: var(--tarjeta); max-width: 160px; min-height: 44px; }
+.check { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.check input { width: 22px; height: 22px; accent-color: var(--verde); }
+
+.pestanas {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 5;
+  display: flex; justify-content: center;
+  background: var(--tarjeta); border-top: 1px solid var(--linea);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.pestanas button {
+  flex: 1; max-width: 160px; border: 0; background: none; padding: 8px 0 10px; min-height: 60px;
+  display: grid; justify-items: center; gap: 2px; font-size: 0.75rem; color: var(--suave);
+}
+.pestanas button span { font-size: 1.3rem; }
+.pestanas .activa { color: var(--verde); font-weight: 700; }
+
+.fondo { position: fixed; inset: 0; z-index: 10; background: rgb(0 0 0 / 0.4); display: flex; align-items: flex-end; justify-content: center; }
+.hoja {
+  position: relative; width: 100%; max-width: 640px; max-height: 88dvh; overflow-y: auto;
+  background: var(--tarjeta); border-radius: 20px 20px 0 0;
+  padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+}
+.hoja h2 { font-size: 1.25rem; padding-right: 44px; }
+.cerrar { position: absolute; top: 10px; right: 10px; }
+.macros { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 12px; }
+.macros span { background: var(--verde-claro); border-radius: 10px; padding: 8px 4px; text-align: center; font-size: 0.75rem; color: var(--suave); }
+.macros b { display: block; color: var(--texto); font-size: 0.95rem; }
+.ingredientes li { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--linea); padding: 7px 0; }
+.pasos { padding-left: 20px; line-height: 1.5; }
+.pasos li { margin-bottom: 6px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hoja { animation: sube 0.18s ease-out; }
+  @keyframes sube { from { transform: translateY(30px); opacity: 0; } }
+}
